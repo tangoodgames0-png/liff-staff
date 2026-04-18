@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZIPBOX Staff</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    /* ── Reset & Variables ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green:      #06C755;
+      --green-dk:   #05A847;
+      --green-lt:   #E8FAF0;
+      --green-bg:   #F0FBF4;
+      --white:      #FFFFFF;
+      --bg:         #F5F5F5;
+      --card:       #FFFFFF;
+      --txt:        #111111;
+      --txt2:       #666666;
+      --txt3:       #AAAAAA;
+      --border:     #E0E0E0;
+      --red:        #E53935;
+      --amber:      #F59E0B;
+      --amber-bg:   #FFFBEB;
+      --purple:     #7C3AED;
+      --blue:       #2563EB;
+      --teal:       #0D9488;
+      --font:       'Noto Sans Thai', sans-serif;
+      --radius:     12px;
+      --tab-h:      64px;
+      --header-h:   56px;
+    }
+    html, body {
+      height: 100%; width: 100%;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: var(--font);
+      font-size: 15px;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Layout ───────────────────────────────────────── */
+    #app { display: flex; flex-direction: column; height: 100vh; }
+
+    /* ── Header / Topbar ──────────────────────────────── */
+    #header {
+      height: var(--header-h);
+      background: var(--green);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0,0,0,.12);
+      position: sticky; top: 0; z-index: 100;
+    }
+    #header .logo-wrap { display: flex; align-items: center; gap: 10px; }
+    #header .logo-icon {
+      width: 34px; height: 34px; background: rgba(255,255,255,0.2);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    #header .logo-text { font-size: 16px; font-weight: 700; color: #fff; }
+    #header .logo-sub  { font-size: 11px; color: rgba(255,255,255,.8); margin-top: 1px; }
+    #header .user-chip {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.2); border-radius: 20px;
+      padding: 5px 12px; font-size: 12px; color: #fff; font-weight: 600;
+    }
+
+    /* ── Content ──────────────────────────────────────── */
+    #content {
+      flex: 1; overflow-y: auto;
+      padding: 14px 12px;
+      padding-bottom: calc(var(--tab-h) + 14px);
+    }
+
+    /* ── Bottom Tabs ──────────────────────────────────── */
+    #tabs {
+      height: var(--tab-h);
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      z-index: 100;
+      box-shadow: 0 -2px 8px rgba(0,0,0,.06);
+    }
+    .tab-btn {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer; background: none; border: none;
+      color: var(--txt3); font-size: 10px; font-family: var(--font);
+      transition: color 0.2s; font-weight: 500;
+    }
+    .tab-btn .tab-icon { font-size: 21px; }
+    .tab-btn.active { color: var(--green); font-weight: 700; }
+
+    /* ── Page ─────────────────────────────────────────── */
+    .page { display: none; animation: fadeUp .22s ease; }
+    .page.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Section Title ────────────────────────────────── */
+    .section-title {
+      font-size: 14px; font-weight: 700; margin-bottom: 12px;
+      color: var(--txt2); letter-spacing: .4px; text-transform: uppercase;
+    }
+
+    /* ── Card ─────────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .card-head {
+      padding: 9px 14px;
+      background: var(--green-bg);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px; font-weight: 700;
+      color: var(--green-dk); letter-spacing: .4px; text-transform: uppercase;
+    }
+    .card-body { padding: 14px; }
+
+    /* ── Stat Grid ────────────────────────────────────── */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; text-align: center;
+    }
+    .stat-card .stat-num { font-size: 28px; font-weight: 800; }
+    .stat-card .stat-label { font-size: 11px; color: var(--txt3); margin-top: 3px; font-weight: 600; }
+
+    /* ── Badge / Status ───────────────────────────────── */
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge-pending  { background: #FFF8E1; color: #E65100; border: 1px solid #FFB30030; }
+    .badge-prep     { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .badge-approve  { background: var(--green-lt); color: var(--green-dk); border: 1px solid #BBF7D0; }
+    .badge-wait-pay { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
+    .badge-prod     { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
+    .badge-shipped  { background: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4; }
+    .badge-cancel   { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+
+    /* ── Order Card ───────────────────────────────────── */
+    .order-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 8px;
+      cursor: pointer; transition: border-color .15s, box-shadow .15s;
+    }
+    .order-card:active { border-color: var(--green); box-shadow: 0 0 0 3px rgba(6,199,85,.1); }
+    .order-id    { font-size: 12px; font-weight: 700; color: var(--green-dk); margin-bottom: 4px; }
+    .order-name  { font-size: 15px; font-weight: 700; color: var(--txt); margin-bottom: 3px; }
+    .order-meta  { font-size: 12px; color: var(--txt3); }
+    .order-total { font-size: 16px; font-weight: 800; color: var(--green-dk); }
+
+    /* ── Filter Bar ───────────────────────────────────── */
+    .filter-bar {
+      display: flex; gap: 6px; overflow-x: auto;
+      padding-bottom: 10px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0; padding: 6px 14px;
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: 999px; font-size: 12px; cursor: pointer; font-family: var(--font);
+      color: var(--txt2); white-space: nowrap; font-weight: 500;
+      transition: all .15s;
+    }
+    .filter-chip.active {
+      background: var(--green); border-color: var(--green); color: #fff; font-weight: 700;
+    }
+
+    /* ── Buttons ──────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; padding: 11px 18px; border-radius: 24px;
+      font-size: 14px; font-weight: 700; cursor: pointer; border: none;
+      font-family: var(--font); transition: all .15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dk); box-shadow: 0 4px 12px rgba(6,199,85,.35); }
+    .btn-green   { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dk); }
+    .btn-red     { background: var(--red); color: #fff; }
+    .btn-amber   { background: var(--amber); color: #fff; }
+    .btn-ghost   {
+      background: var(--white); color: var(--txt2);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--green); color: var(--green); }
+    .btn-full    { width: 100%; }
+
+    /* ── Modal Bottom Sheet ───────────────────────────── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,.55); align-items: flex-end;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: var(--white); width: 100%;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px 30px; max-height: 88vh; overflow-y: auto;
+      box-shadow: 0 -4px 24px rgba(0,0,0,.12);
+    }
+    .modal-handle {
+      width: 40px; height: 4px; background: var(--border);
+      border-radius: 99px; margin: 0 auto 18px;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--txt); margin-bottom: 16px; }
+    .detail-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .detail-row:last-child { border: none; }
+    .detail-label { color: var(--txt2); flex-shrink: 0; }
+    .detail-value { font-weight: 600; text-align: right; max-width: 60%; color: var(--txt); }
+
+    /* ── Select ───────────────────────────────────────── */
+    .status-select {
+      width: 100%; background: var(--white); color: var(--txt);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 11px 36px 11px 12px; font-size: 14px; font-family: var(--font);
+      margin: 12px 0; appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .status-select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(6,199,85,.12); outline: none; }
+
+    /* ── Stock ────────────────────────────────────────── */
+    .stock-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .stock-item:last-child { border: none; }
+    .stock-name  { font-weight: 700; color: var(--txt); margin-bottom: 2px; }
+    .stock-sub   { font-size: 11px; color: var(--txt3); }
+    .stock-qty   { font-size: 22px; font-weight: 800; }
+    .stock-qty.low { color: var(--red); }
+    .stock-qty.mid { color: var(--amber); }
+    .stock-qty.ok  { color: var(--green-dk); }
+
+    /* ── Progress Bar ─────────────────────────────────── */
+    .progress-bar { height: 5px; background: var(--bg); border-radius: 99px; margin-top: 6px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width .4s; }
+
+    /* ── Loading ──────────────────────────────────────── */
+    .loading {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 48px; color: var(--txt3); gap: 12px; font-size: 13px;
+    }
+    .spinner {
+      width: 32px; height: 32px; border: 3px solid var(--border);
+      border-top-color: var(--green); border-radius: 50%;
+      animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Empty State ──────────────────────────────────── */
+    .empty { text-align: center; padding: 40px 20px; color: var(--txt3); }
+    .empty .empty-icon { font-size: 44px; margin-bottom: 10px; }
+    .empty p { font-size: 13px; }
+
+    /* ── Approve Card ─────────────────────────────────── */
+    .approve-card {
+      background: var(--white);
+      border: 1.5px solid #FDE68A;
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+    }
+    .approve-actions { display: flex; gap: 7px; margin-top: 12px; }
+    .approve-actions .btn { flex: 1; padding: 10px 8px; font-size: 13px; }
+
+    /* ── Summary divider ──────────────────────────────── */
+    .summary-label {
+      display: flex; justify-content: space-between;
+      font-size: 13px; margin-bottom: 4px;
+    }
+    .summary-label span:last-child { color: var(--txt2); }
+
+    /* ── Toast ────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: calc(var(--tab-h) + 14px); left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--txt); color: #fff;
+      padding: 10px 20px; border-radius: 99px; font-size: 13px; font-weight: 700;
+      opacity: 0; transition: all .28s; z-index: 300;
+      white-space: nowrap; box-shadow: 0 4px 18px rgba(0,0,0,.25);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.success { background: var(--green); }
+    #toast.error   { background: var(--red); }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Header ──────────────────────────────────────── -->
+  <div id="header">
+    <div class="logo-wrap">
+      <div class="logo-icon">📦</div>
+      <div>
+        <div class="logo-text">ZIPBOX STAFF</div>
+        <div class="logo-sub">ระบบจัดการออเดอร์</div>
+      </div>
+    </div>
+    <div class="user-chip">👤 <span id="user-name">โหลด...</span></div>
+  </div>
+
+  <!-- ── Content ─────────────────────────────────────── -->
+  <div id="content">
+
+    <!-- PAGE: ORDERS -->
+    <div id="page-orders" class="page active">
+      <div class="section-title">📋 รายการออเดอร์</div>
+      <div class="filter-bar" id="order-filters">
+        <div class="filter-chip active" data-status="ทั้งหมด">ทั้งหมด</div>
+        <div class="filter-chip" data-status="รอ Approve">รอ Approve</div>
+        <div class="filter-chip" data-status="กำลังเตรียมราคา">เตรียมราคา</div>
+        <div class="filter-chip" data-status="อนุมัติ">อนุมัติ</div>
+        <div class="filter-chip" data-status="รอชำระเงิน">รอชำระ</div>
+        <div class="filter-chip" data-status="กำลังผลิต">ผลิต</div>
+        <div class="filter-chip" data-status="จัดส่งแล้ว">จัดส่ง</div>
+        <div class="filter-chip" data-status="ยกเลิก">ยกเลิก</div>
+      </div>
+      <div id="order-list">
+        <div class="loading"><div class="spinner"></div>กำลังโหลดออเดอร์...</div>
+      </div>
+    </div>
+
+    <!-- PAGE: APPROVE -->
+    <div id="page-approve" class="page">
+      <div class="section-title">✅ รออนุมัติ</div>
+      <div id="approve-list">
+        <div class="loading"><div class="spinner"></div>กำลังโหลด...</div>
+      </div>
+    </div>
+
+    <!-- PAGE: STOCK -->
+    <div id="page-stock" class="page">
+      <div class="section-title">📦 สต็อคสินค้า</div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-head">อัปเดตล่าสุด</div>
+        <div class="card-body">
+          <span id="stock-updated" style="font-size:13px;color:var(--txt2);">—</span>
+        </div>
+      </div>
+      <div id="stock-list">
+        <div class="loading"><div class="spinner"></div>กำลังโหลดสต็อค...</div>
+      </div>
+    </div>
+
+    <!-- PAGE: SUMMARY -->
+    <div id="page-summary" class="page">
+      <div class="section-title">📊 รายงานสรุป</div>
+      <div class="stat-grid" id="summary-stats">
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--green-dk);" id="st-total">—</div>
+          <div class="stat-label">ออเดอร์ทั้งหมด</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--amber);" id="st-pending">—</div>
+          <div class="stat-label">รอ Approve</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--green-dk);" id="st-approved">—</div>
+          <div class="stat-label">อนุมัติแล้ว</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--teal);" id="st-shipped">—</div>
+          <div class="stat-label">จัดส่งแล้ว</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">💰 ยอดขายรวม</div>
+        <div class="card-body">
+          <div id="total-sales" style="font-size:28px;font-weight:800;color:var(--green-dk);">—</div>
+          <div style="font-size:12px;color:var(--txt3);margin-top:3px;">บาท (เฉพาะออเดอร์ที่ผ่านการอนุมัติ)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">📈 สัดส่วนสถานะ</div>
+        <div class="card-body" id="status-breakdown"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">🏆 สินค้ายอดนิยม</div>
+        <div class="card-body" id="top-products"></div>
+      </div>
+
+      <button class="btn btn-ghost btn-full" onclick="loadAll()" style="margin-top:4px;">
+        🔄 รีเฟรชข้อมูล
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ── Bottom Tabs ──────────────────────────────────── -->
+  <div id="tabs">
+    <button class="tab-btn active" data-page="orders" onclick="switchTab('orders')">
+      <span class="tab-icon">📋</span>ออเดอร์
+    </button>
+    <button class="tab-btn" data-page="approve" onclick="switchTab('approve')">
+      <span class="tab-icon">✅</span>Approve
+    </button>
+    <button class="tab-btn" data-page="stock" onclick="switchTab('stock')">
+      <span class="tab-icon">📦</span>สต็อค
+    </button>
+    <button class="tab-btn" data-page="summary" onclick="switchTab('summary')">
+      <span class="tab-icon">📊</span>สรุป
+    </button>
+  </div>
+</div>
+
+<!-- ── Order Detail Modal ───────────────────────────── -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-order-id">รายละเอียดออเดอร์</div>
+    <div id="modal-content"></div>
+    <div style="font-size:12px;font-weight:600;color:var(--txt2);margin-bottom:6px;">เปลี่ยนสถานะ</div>
+    <select class="status-select" id="modal-status-select">
+      <option>รอ Approve</option>
+      <option>กำลังเตรียมราคา</option>
+      <option>อนุมัติ</option>
+      <option>รอชำระเงิน</option>
+      <option>กำลังผลิต</option>
+      <option>จัดส่งแล้ว</option>
+      <option>ยกเลิก</option>
+    </select>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary btn-full" onclick="updateStatus()">💾 บันทึกสถานะ</button>
+      <button class="btn btn-ghost" onclick="closeModal()" style="min-width:76px;">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ============================================================
+//  CONFIG
+// ============================================================
+const LIFF_ID             = '2009826573-DLWXmlML';
+// ── n8n Webhook URLs ──────────────────────────────────────────
+const N8N_BASE        = 'https://gigabox.app.n8n.cloud/webhook';
+const ENDPOINT_ORDERS = `${N8N_BASE}/zipbox-orders`;
+const ENDPOINT_STOCK  = `${N8N_BASE}/zipbox-stock`;
+const ENDPOINT_UPDATE = `${N8N_BASE}/zipbox-update`;
+
+// ============================================================
+//  STATE
+// ============================================================
+let allOrders    = [];
+let stockData    = [];
+let currentOrder = null;
+let activeFilter = 'ทั้งหมด';
+
+// ============================================================
+//  INIT
+// ============================================================
+async function init() {
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login(); return; }
+    const profile = await liff.getProfile();
+    document.getElementById('user-name').textContent = profile.displayName;
+  } catch (e) {
+    document.getElementById('user-name').textContent = 'Staff';
+    console.warn('LIFF (dev mode):', e.message);
+  }
+  loadAll();
+}
+
+async function loadAll() {
+  loadOrders();
+  loadStock();
+}
+
+// ============================================================
+//  ORDERS
+// ============================================================
+async function loadOrders() {
+  try {
+    const res = await fetch(ENDPOINT_ORDERS);
+    const data = await res.json();
+    allOrders = Array.isArray(data) ? data : (data.orders || []);
+  } catch (e) {
+    allOrders = getDemoOrders();
+  }
+  renderOrders(activeFilter);
+  renderApprove();
+  renderSummary();
+}
+
+function getDemoOrders() {
+  return [
+    { OrderID:'ZBX20260417-1001', ชื่อลูกค้า:'คุณสมชาย', เบอร์โทร:'081-234-5678', บริษัท:'ABC Co.,Ltd.', ประเภทสินค้า:'กล่องลูกฟูก', ขนาด:'A4', จำนวน:500, การพิมพ์:'4สี', ยอดรวม:12500, 'ราคา/ชิ้น':25, สถานะ:'รอ Approve', 'วันที่-เวลา':'17/04/2569 18:30', 'ต้องการใบกำกับภาษี':'ใช่', หมายเหตุพนักงาน:'' },
+    { OrderID:'ZBX20260417-1002', ชื่อลูกค้า:'คุณมาลี', เบอร์โทร:'089-876-5432', บริษัท:'XYZ Ltd.', ประเภทสินค้า:'กล่องลูกฟูก', ขนาด:'A3', จำนวน:1000, การพิมพ์:'2สี', ยอดรวม:28000, 'ราคา/ชิ้น':28, สถานะ:'รอ Approve', 'วันที่-เวลา':'17/04/2569 17:15', 'ต้องการใบกำกับภาษี':'ไม่', หมายเหตุพนักงาน:'' },
+    { OrderID:'ZBX20260416-0998', ชื่อลูกค้า:'คุณวิทย์', เบอร์โทร:'062-111-2222', บริษัท:'-', ประเภทสินค้า:'ถุงกระดาษ', ขนาด:'S', จำนวน:200, การพิมพ์:'ไม่พิมพ์', ยอดรวม:3600, 'ราคา/ชิ้น':18, สถานะ:'กำลังผลิต', 'วันที่-เวลา':'16/04/2569 14:00', 'ต้องการใบกำกับภาษี':'ไม่', หมายเหตุพนักงาน:'' },
+    { OrderID:'ZBX20260415-0990', ชื่อลูกค้า:'คุณนิดา', เบอร์โทร:'091-333-4444', บริษัท:'Star Corp', ประเภทสินค้า:'กล่องแข็ง', ขนาด:'M', จำนวน:300, การพิมพ์:'4สี CMYK', ยอดรวม:45000, 'ราคา/ชิ้น':150, สถานะ:'จัดส่งแล้ว', 'วันที่-เวลา':'15/04/2569 10:30', 'ต้องการใบกำกับภาษี':'ใช่', หมายเหตุพนักงาน:'' },
+  ];
+}
+
+const STATUS_BADGE = {
+  'รอ Approve':       'badge-pending',
+  'กำลังเตรียมราคา': 'badge-prep',
+  'อนุมัติ':          'badge-approve',
+  'รอชำระเงิน':       'badge-wait-pay',
+  'กำลังผลิต':        'badge-prod',
+  'จัดส่งแล้ว':       'badge-shipped',
+  'ยกเลิก':           'badge-cancel',
+};
+const badge = s => `<span class="badge ${STATUS_BADGE[s]||'badge-pending'}">${s}</span>`;
+
+function renderOrders(filter) {
+  activeFilter = filter;
+  const list = filter === 'ทั้งหมด' ? allOrders : allOrders.filter(o => o['สถานะ'] === filter);
+  const el = document.getElementById('order-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><p>ไม่มีออเดอร์ในสถานะนี้</p></div>`;
+    return;
+  }
+  el.innerHTML = list.map(o => `
+    <div class="order-card" onclick='openModal(${JSON.stringify(o).replace(/'/g,"&#39;")})'>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="flex:1;">
+          <div class="order-id">#${o.OrderID}</div>
+          <div class="order-name">${o['ชื่อลูกค้า']||'-'}</div>
+          <div class="order-meta">📦 ${o['ประเภทสินค้า']} ${o['ขนาด']} × ${o['จำนวน']} ชิ้น</div>
+          <div class="order-meta" style="margin-top:2px;">🕐 ${o['วันที่-เวลา']||'-'}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;margin-left:10px;">
+          ${badge(o['สถานะ'])}
+          <div class="order-total" style="margin-top:8px;">${Number(o['ยอดรวม']||0).toLocaleString('th-TH')} ฿</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// Filter chips
+document.getElementById('order-filters').addEventListener('click', e => {
+  const chip = e.target.closest('.filter-chip');
+  if (!chip) return;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  renderOrders(chip.dataset.status);
+});
+
+// ============================================================
+//  APPROVE PAGE
+// ============================================================
+function renderApprove() {
+  const pending = allOrders.filter(o => o['สถานะ'] === 'รอ Approve');
+  const el = document.getElementById('approve-list');
+  if (!pending.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🎉</div><p>ไม่มีออเดอร์รออนุมัติ</p></div>`;
+    return;
+  }
+  el.innerHTML = pending.map(o => `
+    <div class="approve-card">
+      <div style="font-size:12px;font-weight:700;color:var(--green-dk);margin-bottom:5px;">#${o.OrderID}</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:3px;">${o['ชื่อลูกค้า']}</div>
+      <div style="font-size:12px;color:var(--txt2);margin-bottom:2px;">📞 ${o['เบอร์โทร']} · 🏢 ${o['บริษัท']||'-'}</div>
+      <div style="font-size:12px;color:var(--txt2);margin-bottom:10px;">📦 ${o['ประเภทสินค้า']} ${o['ขนาด']} × ${o['จำนวน']} ชิ้น · 🎨 ${o['การพิมพ์']||'-'}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);margin-bottom:10px;">
+        <span style="font-size:12px;color:var(--txt3);">ยอดรวม</span>
+        <span style="font-size:18px;font-weight:800;color:var(--green-dk);">${Number(o['ยอดรวม']||0).toLocaleString('th-TH')} ฿</span>
+      </div>
+      <div class="approve-actions">
+        <button class="btn btn-green" onclick="quickApprove('${o.OrderID}','อนุมัติ')">✅ อนุมัติ</button>
+        <button class="btn btn-amber" onclick="quickApprove('${o.OrderID}','กำลังเตรียมราคา')">💬 เตรียมราคา</button>
+        <button class="btn btn-red" style="flex:0 0 44px;padding:10px 0;" onclick="quickApprove('${o.OrderID}','ยกเลิก')">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+async function quickApprove(orderId, newStatus, note = '') {
+  try {
+    const url = `${ENDPOINT_UPDATE}?orderId=${encodeURIComponent(orderId)}&status=${encodeURIComponent(newStatus)}&note=${encodeURIComponent(note)}`;
+    const res = await fetch(url);
+    const result = await res.json();
+    if (!result.success) throw new Error(result.error || 'Update failed');
+    allOrders = allOrders.map(o => o.OrderID === orderId ? { ...o, 'สถานะ': newStatus } : o);
+    renderOrders(activeFilter);
+    renderApprove();
+    renderSummary();
+    showToast(`✅ อัปเดตเป็น "${newStatus}" แล้ว`, 'success');
+  } catch (e) {
+    showToast('❌ บันทึกไม่สำเร็จ กรุณาลองใหม่', 'error');
+  }
+}
+
+// ============================================================
+//  MODAL
+// ============================================================
+function openModal(o) {
+  currentOrder = o;
+  document.getElementById('modal-order-id').textContent = `ออเดอร์ #${o.OrderID}`;
+  document.getElementById('modal-status-select').value = o['สถานะ'] || 'รอ Approve';
+  const fields = [
+    ['👤 ชื่อลูกค้า',      o['ชื่อลูกค้า']],
+    ['📞 เบอร์โทร',        o['เบอร์โทร']],
+    ['🏢 บริษัท',          o['บริษัท']||'-'],
+    ['📦 ประเภทสินค้า',    o['ประเภทสินค้า']],
+    ['📐 ขนาด',            o['ขนาด']],
+    ['🔢 จำนวน',           `${o['จำนวน']} ชิ้น`],
+    ['🎨 การพิมพ์',        o['การพิมพ์']||'ไม่พิมพ์'],
+    ['💵 ราคา/ชิ้น',      `${Number(o['ราคา/ชิ้น']||0).toLocaleString('th-TH')} ฿`],
+    ['💳 ยอดรวม',          `${Number(o['ยอดรวม']||0).toLocaleString('th-TH')} ฿`],
+    ['🧾 ใบกำกับภาษี',    o['ต้องการใบกำกับภาษี']||'-'],
+    ['📅 วันที่',          o['วันที่-เวลา']||'-'],
+    ['📝 หมายเหตุ',        o['หมายเหตุพนักงาน']||'-'],
+  ];
+  document.getElementById('modal-content').innerHTML = fields.map(([l, v]) =>
+    `<div class="detail-row"><span class="detail-label">${l}</span><span class="detail-value">${v||'-'}</span></div>`
+  ).join('');
+  document.getElementById('order-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('order-modal').classList.remove('open');
+  currentOrder = null;
+}
+document.getElementById('order-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('order-modal')) closeModal();
+});
+async function updateStatus() {
+  if (!currentOrder) return;
+  await quickApprove(currentOrder.OrderID, document.getElementById('modal-status-select').value);
+  closeModal();
+}
+
+// ============================================================
+//  STOCK
+// ============================================================
+async function loadStock() {
+  try {
+    const res = await fetch(ENDPOINT_STOCK);
+    const data = await res.json();
+    stockData = Array.isArray(data) ? data : (data.stock || []);
+  } catch (e) {
+    stockData = getDemoStock();
+  }
+  renderStock();
+  document.getElementById('stock-updated').textContent =
+    new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' });
+}
+
+function getDemoStock() {
+  // โครงสร้างตรงกับ Stock Sheet จริง
+  return [
+    { 'เบอร์':'OO',  'ขนาด (ซม.)':'9.7×14×6',  'สต็อกเริ่มต้น':10588, 'จำนวนผลิต (รวมจาก Orders)':0, 'คงเหลือ':10588, 'สถานะ':'มีสต็อก' },
+    { 'เบอร์':'O',   'ขนาด (ซม.)':'11×17×6',   'สต็อกเริ่มต้น':9700,  'จำนวนผลิต (รวมจาก Orders)':0, 'คงเหลือ':9700,  'สถานะ':'มีสต็อก' },
+    { 'เบอร์':'O+4', 'ขนาด (ซม.)':'11×17×10',  'สต็อกเริ่มต้น':1100,  'จำนวนผลิต (รวมจาก Orders)':0, 'คงเหลือ':1100,  'สถานะ':'มีสต็อก' },
+    { 'เบอร์':'A',   'ขนาด (ซม.)':'14×20×6',   'สต็อกเริ่มต้น':53400, 'จำนวนผลิต (รวมจาก Orders)':0, 'คงเหลือ':53400, 'สถานะ':'มีสต็อก' },
+    { 'เบอร์':'AA',  'ขนาด (ซม.)':'13×17×7',   'สต็อกเริ่มต้น':9938,  'จำนวนผลิต (รวมจาก Orders)':0, 'คงเหลือ':9938,  'สถานะ':'มีสต็อก' },
+    { 'เบอร์':'2A',  'ขนาด (ซม.)':'14×20×12',  'สต็อกเริ่มต้น':1164,  'จำนวนผลิต (รวมจาก Orders)':0, 'คงเหลือ':1164,  'สถานะ':'มีสต็อก' },
+    { 'เบอร์':'B',   'ขนาด (ซม.)':'17×25×9',   'สต็อกเริ่มต้น':1227,  'จำนวนผลิต (รวมจาก Orders)':0, 'คงเหลือ':1227,  'สถานะ':'มีสต็อก' },
+    { 'เบอร์':'C',   'ขนาด (ซม.)':'20×30×11',  'สต็อกเริ่มต้น':1020,  'จำนวนผลิต (รวมจาก Orders)':0, 'คงเหลือ':1020,  'สถานะ':'มีสต็อก' },
+  ];
+}
+
+function renderStock() {
+  const el = document.getElementById('stock-list');
+  if (!stockData.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📦</div><p>ไม่มีข้อมูลสต็อค</p></div>`;
+    return;
+  }
+  // Sort คงเหลือน้อยสุดขึ้นก่อน เพื่อให้ staff เห็นของที่ใกล้หมด
+  const sorted = [...stockData].sort((a, b) => Number(a['คงเหลือ']||0) - Number(b['คงเหลือ']||0));
+  el.innerHTML = `<div class="card"><div class="card-body" style="padding:4px 14px;">${
+    sorted.map(item => {
+      const qty     = Number(item['คงเหลือ'] || 0);
+      const initial = Number(item['สต็อกเริ่มต้น'] || qty || 1);
+      const ratio   = Math.min((qty / initial) * 100, 100);
+      const status  = item['สถานะ'] || '';
+      // ถ้า < 20% ของสต็อกเริ่มต้น = แดง, < 50% = เหลือง, อื่นๆ = เขียว
+      const cls     = ratio <= 20 ? 'low' : ratio <= 50 ? 'mid' : 'ok';
+      const color   = cls === 'low' ? '#E53935' : cls === 'mid' ? '#F59E0B' : '#05A847';
+      const statusBadge = status === 'หมดสต็อก'
+        ? `<span style="font-size:10px;background:#FFEBEE;color:#E53935;padding:2px 6px;border-radius:8px;margin-left:6px;">หมด</span>`
+        : '';
+      return `
+      <div class="stock-item">
+        <div>
+          <div class="stock-name">
+            กล่อง ${item['เบอร์'] || '-'}${statusBadge}
+          </div>
+          <div class="stock-sub">${item['ขนาด (ซม.)'] || ''}</div>
+          <div class="progress-bar" style="width:150px;margin-top:4px;">
+            <div class="progress-fill" style="width:${ratio}%;background:${color};"></div>
+          </div>
+        </div>
+        <div>
+          <div class="stock-qty ${cls}">${qty.toLocaleString()}<span style="font-size:11px;font-weight:500;color:var(--txt3);"> ใบ</span></div>
+          <div style="font-size:10px;color:var(--txt3);text-align:right;">จาก ${initial.toLocaleString()}</div>
+        </div>
+      </div>`;
+    }).join('')
+  }</div>`;
+}
+
+// ============================================================
+//  SUMMARY
+// ============================================================
+function renderSummary() {
+  const total    = allOrders.length;
+  const pending  = allOrders.filter(o => o['สถานะ'] === 'รอ Approve').length;
+  const approved = allOrders.filter(o => o['สถานะ'] === 'อนุมัติ').length;
+  const shipped  = allOrders.filter(o => o['สถานะ'] === 'จัดส่งแล้ว').length;
+  const sales    = allOrders
+    .filter(o => !['รอ Approve','ยกเลิก'].includes(o['สถานะ']))
+    .reduce((s, o) => s + Number(o['ยอดรวม']||0), 0);
+
+  document.getElementById('st-total').textContent    = total;
+  document.getElementById('st-pending').textContent  = pending;
+  document.getElementById('st-approved').textContent = approved;
+  document.getElementById('st-shipped').textContent  = shipped;
+  document.getElementById('total-sales').textContent = sales.toLocaleString('th-TH');
+
+  const statuses = ['รอ Approve','กำลังเตรียมราคา','อนุมัติ','รอชำระเงิน','กำลังผลิต','จัดส่งแล้ว','ยกเลิก'];
+  const colors   = ['#F59E0B','#2563EB','#06C755','#7C3AED','#F97316','#0D9488','#E53935'];
+  document.getElementById('status-breakdown').innerHTML = statuses.map((s, i) => {
+    const cnt = allOrders.filter(o => o['สถานะ'] === s).length;
+    const pct = total ? Math.round((cnt/total)*100) : 0;
+    return `<div style="margin-bottom:10px;">
+      <div class="summary-label"><span>${s}</span><span>${cnt} ออเดอร์ (${pct}%)</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${colors[i]};"></div></div>
+    </div>`;
+  }).join('');
+
+  const prodCount = {};
+  allOrders.forEach(o => { const p = o['ประเภทสินค้า']||'อื่นๆ'; prodCount[p] = (prodCount[p]||0)+1; });
+  document.getElementById('top-products').innerHTML = Object.entries(prodCount)
+    .sort((a,b)=>b[1]-a[1]).slice(0,4)
+    .map(([p, cnt]) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;
+        padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;">
+        <span>${p}</span>
+        <span style="font-weight:700;color:var(--green-dk);">${cnt} ออเดอร์</span>
+      </div>`).join('') || `<p style="font-size:13px;color:var(--txt3);">ยังไม่มีข้อมูล</p>`;
+}
+
+// ============================================================
+//  TABS
+// ============================================================
+function switchTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  document.querySelector(`.tab-btn[data-page="${name}"]`).classList.add('active');
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `show ${type}`;
+  setTimeout(() => { t.className = ''; }, 2800);
+}
+
+// ============================================================
+//  START
+// ============================================================
+init();
+</script>
+</body>
+</html>
